@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { AudioLines, Flame, LogIn, MapPin, Mic } from 'lucide-react';
+import { AudioLines, Flame, Loader2, LogIn, MapPin, Mic, Sparkles } from 'lucide-react';
+import type { GeneratedPlanResponse } from '../api/plan/generate/route';
 import {
   DISTANCE_PROGRAMS,
   type DistanceId,
@@ -26,18 +27,56 @@ export function PlanGeneratorSection({
     'Sub-52 min 10K, morning sessions before work'
   );
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedPlan, setGeneratedPlan] = useState<GeneratedPlanResponse | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const activeProgram =
     DISTANCE_PROGRAMS.find((p) => p.id === selectedDistance) ?? DISTANCE_PROGRAMS[3];
 
-  const handleGeneratePreview = async (e: React.FormEvent) => {
+  const handleDistanceSelect = (id: DistanceId) => {
+    setGeneratedPlan(null);
+    setErrorMessage(null);
+    onSelectDistance(id);
+  };
+
+  const handleGeneratePlan = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsGenerating(true);
-    // Hook your POST /api/plan/generate (Sarvam 105B) call here
-    setTimeout(() => {
+    setErrorMessage(null);
+
+    try {
+      const response = await fetch('/api/plan/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          distance: selectedDistance,
+          surface,
+          daysPerWeek,
+          goalNote,
+        }),
+      });
+
+      const data = (await response.json()) as {
+        plan?: GeneratedPlanResponse;
+        error?: string;
+      };
+
+      if (!response.ok || !data.plan) {
+        throw new Error(data.error || 'Failed to generate plan.');
+      }
+
+      setGeneratedPlan(data.plan);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Something went wrong.');
+    } finally {
       setIsGenerating(false);
-    }, 500);
+    }
   };
+
+  const displayedSessions = generatedPlan?.sessions ?? activeProgram.sampleSchedule;
+  const displayedTitle = generatedPlan?.title ?? activeProgram.label;
 
   return (
     <section
@@ -61,7 +100,7 @@ export function PlanGeneratorSection({
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Left: Generator Controls */}
           <form
-            onSubmit={handleGeneratePreview}
+            onSubmit={handleGeneratePlan}
             className="space-y-5 rounded-2xl border border-slate-800 bg-slate-950 p-6 lg:col-span-5"
           >
             <div>
@@ -73,7 +112,7 @@ export function PlanGeneratorSection({
                   <button
                     type="button"
                     key={d.id}
-                    onClick={() => onSelectDistance(d.id)}
+                    onClick={() => handleDistanceSelect(d.id)}
                     className={`rounded-xl border py-2.5 text-sm font-bold transition ${
                       selectedDistance === d.id
                         ? 'border-orange-500 bg-orange-500 text-slate-950'
@@ -157,29 +196,51 @@ export function PlanGeneratorSection({
               <button
                 type="submit"
                 disabled={isGenerating}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-bold text-slate-950 transition hover:bg-orange-400 disabled:opacity-60"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-500 py-3 text-sm font-bold text-slate-950 transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Flame className="h-4 w-4" />
-                {isGenerating
-                  ? 'Structuring with Sarvam 105B...'
-                  : `Generate ${selectedDistance} Plan (${daysPerWeek}d • ${surface})`}
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Structuring with Sarvam 105B...
+                  </>
+                ) : (
+                  <>
+                    <Flame className="h-4 w-4" />
+                    {`Generate ${selectedDistance} Plan (${daysPerWeek}d • ${surface})`}
+                  </>
+                )}
               </button>
             )}
+
+            {errorMessage ? (
+              <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+                {errorMessage}
+              </p>
+            ) : null}
           </form>
 
           {/* Right: Structured Plan Format Output */}
           <div className="space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950 px-5 py-4">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md bg-orange-500/20 px-2 py-0.5 text-xs font-bold text-orange-400">
-                    {activeProgram.id} Blueprint
+                    {activeProgram.id} {generatedPlan ? 'Custom Plan' : 'Blueprint'}
                   </span>
+                  {generatedPlan ? (
+                    <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                      <Sparkles className="h-3 w-3" />
+                      Generated by Sarvam 105B
+                    </span>
+                  ) : null}
                   <span className="text-xs text-slate-400">
                     • {daysPerWeek} Sessions/Wk • Primary: {surface}
                   </span>
                 </div>
-                <h3 className="mt-1 text-lg font-bold text-white">{activeProgram.label}</h3>
+                <h3 className="mt-1 text-lg font-bold text-white">{displayedTitle}</h3>
+                {generatedPlan?.summary ? (
+                  <p className="mt-1 text-xs text-slate-400">{generatedPlan.summary}</p>
+                ) : null}
               </div>
 
               <button
@@ -191,12 +252,38 @@ export function PlanGeneratorSection({
               </button>
             </div>
 
-            <div className="grid gap-3.5 sm:grid-cols-2">
-              {activeProgram.sampleSchedule.map((session) => (
-                <div
-                  key={session.day}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950 p-4"
-                >
+            {isGenerating ? (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 rounded-2xl border border-orange-500/30 bg-orange-500/10 px-5 py-4 text-sm text-orange-200">
+                  <Loader2 className="h-5 w-5 animate-spin text-orange-400" />
+                  <span>
+                    Sarvam 105B is building your {daysPerWeek}-day {selectedDistance} block for{' '}
+                    {surface.toLowerCase()} training...
+                  </span>
+                </div>
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  {Array.from({ length: daysPerWeek }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="h-56 animate-pulse rounded-2xl border border-slate-800 bg-slate-950/70 p-4"
+                    >
+                      <div className="h-5 w-28 rounded bg-slate-800" />
+                      <div className="mt-4 space-y-2.5">
+                        <div className="h-9 rounded-lg bg-slate-900" />
+                        <div className="h-12 rounded-lg bg-slate-900" />
+                        <div className="h-9 rounded-lg bg-slate-900" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {displayedSessions.map((session, idx) => (
+                  <div
+                    key={`${session.day}-${idx}`}
+                    className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950 p-4"
+                  >
                   <div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -233,7 +320,8 @@ export function PlanGeneratorSection({
                   </div>
                 </div>
               ))}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
