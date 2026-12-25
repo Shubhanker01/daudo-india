@@ -24,3 +24,79 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@keyframes distance-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  15%,
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+
+.animate-distance-enter {
+  animation: distance-enter 2s ease-in-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-distance-enter {
+    animation: none;
+  }
+  .animate-orbit,
+  .animate-orbit-reverse,
+  .animate-card-float {
+    animation: none;
+  }
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-counter-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes card-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-orbit {
+  animation: orbit-spin 48s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbit-counter-spin 48s linear infinite;
+}
+
+.animate-card-float {
+  animation: card-float 4.5s ease-in-out infinite;
+}
+
+.orbit-container:hover .animate-orbit,
+.orbit-container:hover .animate-orbit-reverse {
+  animation-play-state: paused;
+}
