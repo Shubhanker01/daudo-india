@@ -26,12 +26,21 @@ export function Navbar() {
           <Link href="/generate" className="transition hover:text-orange-400">
             Plan Generator
           </Link>
+          <Link href="/consistency" className="transition hover:text-orange-400">
+            Consistency Tracker
+          </Link>
           <Link href="/#sarvam-stack" className="transition hover:text-orange-400">
             Voice Coach
           </Link>
         </nav>
 
         <div className="flex items-center gap-3">
+          <Link
+            href="/consistency"
+            className="text-sm text-slate-300 transition hover:text-orange-400 md:hidden"
+          >
+            Tracker
+          </Link>
           <NavbarAuthButton />
         </div>
       </div>
