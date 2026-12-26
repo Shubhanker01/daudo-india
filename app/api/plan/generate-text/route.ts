@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { GeneratedPlanResponse } from '../generate/route';
 import { parseGeneratedPlan } from '../../../lib/parseGeneratedPlan';
+import {
+  isSarvamTtsLanguage,
+  SARVAM_TTS_LANGUAGES,
+} from '../../../lib/sarvamLanguages';
 
 interface GenerateTextPlanRequest {
   prompt?: string;
@@ -37,23 +41,28 @@ export async function POST(request: Request) {
 Create a practical weekly running plan based on the athlete's request. Infer the target distance, schedule, goal, and constraints from their text. When a detail is missing, choose a conservative, sensible default.
 Respond ONLY with a valid JSON object matching this exact schema:
 {
+  "encouragement": "A warm, personal 1-2 sentence message addressed directly to the athlete. Reference their stated goal or constraint and encourage steady, realistic progress without promising a result.",
+  "languageCode": "${SARVAM_TTS_LANGUAGES.join(' | ')}",
   "title": "Short plan title",
-  "summary": "1-2 sentence summary",
+  "summary": "A clear overview of the week's training focus and how the sessions work together",
   "sessions": [
     {
       "day": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
       "type": "Intervals | Easy | Tempo | Long Run | Rest",
       "surface": "Road | Grass | Track",
-      "warmup": "Specific warm-up distance/time and drills",
-      "mainSet": "Specific workout intervals, pace effort, or aerobic distance",
-      "cooldown": "Specific cooldown and mobility",
-      "coachNote": "Concise actionable coaching cue"
+      "warmup": "Detailed duration or distance, effort, and relevant dynamic drills",
+      "mainSet": "Detailed workout with distance or duration, repetitions, recovery, and effort/pace guidance",
+      "cooldown": "Detailed easy cooldown duration or distance and relevant mobility",
+      "coachNote": "One specific, actionable cue or recovery reminder for this session"
     }
   ]
 }
 Return 3 to 6 sessions spaced logically across the week.
 Keep every JSON key and enum value exactly as written in English; do not translate them.
-Write title, summary, warmup, mainSet, cooldown, and coachNote in the same language as the athlete's request.
+Set languageCode to the supported language that matches the athlete's request.
+Write encouragement, title, summary, warmup, mainSet, cooldown, and coachNote in the same language as the athlete's request.
+Address the athlete directly in the encouragement and make it specific to their request, not a generic slogan.
+Make each workout detailed enough to follow without guessing, while keeping the overall week realistic and including recovery.
 Escape quotes correctly and return valid JSON only, without markdown or extra text.`;
 
   try {
@@ -102,6 +111,13 @@ Escape quotes correctly and return valid JSON only, without markdown or extra te
     }
 
     const plan: GeneratedPlanResponse = {
+      encouragement:
+        parsed.encouragement ||
+        'You have a clear starting point for your training. Build consistency one session at a time, and adjust the effort to how you feel.',
+      languageCode:
+        parsed.languageCode && isSarvamTtsLanguage(parsed.languageCode)
+          ? parsed.languageCode
+          : 'en-IN',
       title: parsed.title || 'Your Custom Running Plan',
       summary: parsed.summary || 'A weekly plan tailored to your request.',
       sessions: parsed.sessions,

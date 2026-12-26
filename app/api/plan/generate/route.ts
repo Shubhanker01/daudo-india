@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { DistanceId, SurfaceType, WorkoutSession } from '../../../data/programs';
 import { parseGeneratedPlan } from '../../../lib/parseGeneratedPlan';
+import {
+  isSarvamTtsLanguage,
+  SARVAM_TTS_LANGUAGES,
+  type SarvamTtsLanguage,
+} from '../../../lib/sarvamLanguages';
 
 interface GeneratePlanRequest {
   distance?: DistanceId;
@@ -10,6 +15,8 @@ interface GeneratePlanRequest {
 }
 
 export interface GeneratedPlanResponse {
+  encouragement: string;
+  languageCode: SarvamTtsLanguage;
   title: string;
   summary: string;
   sessions: WorkoutSession[];
@@ -46,23 +53,28 @@ Generate a structured ${daysPerWeek}-session weekly training block in strict JSO
 Every session must be practical for Indian roads, synthetic tracks, and grass grounds.
 Respond ONLY with a valid JSON object matching this exact schema:
 {
+  "encouragement": "A warm, personal 1-2 sentence message addressed directly to the athlete. Reference their stated goal or constraint and encourage steady, realistic progress without promising a result.",
+  "languageCode": "${SARVAM_TTS_LANGUAGES.join(' | ')}",
   "title": "Short block title",
-  "summary": "1-2 sentence physiological summary of this week",
+  "summary": "A clear overview of the week's training focus and how the sessions work together",
   "sessions": [
     {
       "day": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
       "type": "Intervals | Easy | Tempo | Long Run | Rest",
       "surface": "Road | Grass | Track",
-      "warmup": "Specific warm-up distance/time and drills",
-      "mainSet": "Specific workout intervals, pace effort, or aerobic distance",
-      "cooldown": "Specific cooldown and mobility",
-      "coachNote": "Concise actionable coaching cue"
+      "warmup": "Detailed duration or distance, effort, and relevant dynamic drills",
+      "mainSet": "Detailed workout with distance or duration, repetitions, recovery, and effort/pace guidance",
+      "cooldown": "Detailed easy cooldown duration or distance and relevant mobility",
+      "coachNote": "One specific, actionable cue or recovery reminder for this session"
     }
   ]
 }
 Return exactly ${daysPerWeek} items in "sessions", spaced logically across the week.
 Keep every JSON key and enum value exactly as written in English; do not translate them.
-Write title, summary, warmup, mainSet, cooldown, and coachNote in the same language as the athlete's goal and constraints.
+Set languageCode to the supported language that matches the athlete's goal and constraints.
+Write encouragement, title, summary, warmup, mainSet, cooldown, and coachNote in the same language as the athlete's goal and constraints.
+Address the athlete directly in the encouragement and make it specific to their goal or constraint, not a generic slogan.
+Make each workout detailed enough to follow without guessing, while keeping the overall week realistic and including recovery.
 Escape quotes correctly and return valid JSON only, without markdown or extra text.`;
 
   const userPrompt = `Create a ${daysPerWeek}-day weekly running plan for:
@@ -117,6 +129,13 @@ Escape quotes correctly and return valid JSON only, without markdown or extra te
     }
 
     const plan: GeneratedPlanResponse = {
+      encouragement:
+        parsed.encouragement ||
+        `You're taking a great first step toward your ${distance} goal. Build consistency one session at a time, and adjust the effort to how you feel.`,
+      languageCode:
+        parsed.languageCode && isSarvamTtsLanguage(parsed.languageCode)
+          ? parsed.languageCode
+          : 'en-IN',
       title: parsed.title || `${distance} Custom Block`,
       summary: parsed.summary || `Tailored ${daysPerWeek}-day ${surface} plan for ${distance}.`,
       sessions: parsed.sessions,
