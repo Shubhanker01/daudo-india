@@ -1,19 +1,15 @@
 import Link from 'next/link';
 import { ArrowLeft, Sparkles } from 'lucide-react';
-import { DynamicAuthRoadCanvas } from '../components/DynamicAuthRoadCanvas';
 import { GoogleOneTap } from '../components/GoogleOneTap';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { Navbar } from '../components/Navbar';
 
 export default function AuthPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 selection:bg-orange-500 selection:text-white">
+    <div className="flex min-h-screen flex-col bg-transparent text-slate-100 selection:bg-orange-500 selection:text-white">
       <Navbar />
 
       <main className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-20 sm:px-6">
-        <DynamicAuthRoadCanvas />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950/90" />
-
         <div className="w-full max-w-md">
           <Link
             href="/"

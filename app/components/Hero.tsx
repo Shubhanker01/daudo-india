@@ -1,14 +1,10 @@
 import Link from 'next/link';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { AnimatedDistance } from './AnimatedDistance';
-import { DynamicRunningTrackCanvas } from './DynamicRunningTrackCanvas';
 
 export function Hero() {
   return (
     <section className="relative isolate overflow-hidden border-b border-slate-800/80 pt-16 pb-24 sm:pt-24 sm:pb-32">
-      <DynamicRunningTrackCanvas />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/60 via-slate-950/75 to-slate-950" />
-
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/90 px-3.5 py-1.5 text-xs font-medium text-slate-300">

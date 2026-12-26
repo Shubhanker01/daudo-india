@@ -35,7 +35,7 @@ const Footer = dynamic(
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-orange-500 selection:text-white">
+    <div className="min-h-screen bg-transparent text-slate-100 selection:bg-orange-500 selection:text-white">
       <Navbar />
       <Hero />
       <PlanBuilder />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { DynamicContourMeshBackground } from "./components/DynamicContourMeshBackground";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,7 +24,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="relative min-h-full bg-slate-950">
+        <DynamicContourMeshBackground />
+        <div className="relative z-10 flex min-h-screen flex-col">{children}</div>
+      </body>
     </html>
   );
 }
