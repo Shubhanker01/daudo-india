@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, AudioLines } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 
 const GeneratePlanClient = dynamic(
@@ -40,6 +40,15 @@ export default function GeneratePage() {
         </div>
 
         <GeneratePlanClient />
+        <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+          <Link
+            href="/generate/text"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-orange-500/50 hover:text-orange-300"
+          >
+            <AudioLines className="h-4 w-4" />
+            Prefer a text or voice prompt? Try this generator
+          </Link>
+        </div>
       </main>
 
       <Footer />

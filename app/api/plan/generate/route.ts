@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { DistanceId, SurfaceType, WorkoutSession } from '../../../data/programs';
+import { parseGeneratedPlan } from '../../../lib/parseGeneratedPlan';
 
 interface GeneratePlanRequest {
   distance?: DistanceId;
@@ -59,7 +60,10 @@ Respond ONLY with a valid JSON object matching this exact schema:
     }
   ]
 }
-Return exactly ${daysPerWeek} items in "sessions", spaced logically across the week.`;
+Return exactly ${daysPerWeek} items in "sessions", spaced logically across the week.
+Keep every JSON key and enum value exactly as written in English; do not translate them.
+Write title, summary, warmup, mainSet, cooldown, and coachNote in the same language as the athlete's goal and constraints.
+Escape quotes correctly and return valid JSON only, without markdown or extra text.`;
 
   const userPrompt = `Create a ${daysPerWeek}-day weekly running plan for:
 - Target Distance: ${distance}
@@ -104,17 +108,10 @@ Return exactly ${daysPerWeek} items in "sessions", spaced logically across the w
       );
     }
 
-    const cleanedJson = rawContent
-      .replace(/^```json\s*/i, '')
-      .replace(/^```\s*/i, '')
-      .replace(/```$/i, '')
-      .trim();
-
-    const parsed = JSON.parse(cleanedJson) as Partial<GeneratedPlanResponse>;
-
-    if (!Array.isArray(parsed.sessions) || parsed.sessions.length === 0) {
+    const parsed = parseGeneratedPlan(rawContent);
+    if (!parsed) {
       return NextResponse.json(
-        { error: 'Generated plan did not include valid workout sessions.' },
+        { error: 'Could not create a valid plan. Please try again.' },
         { status: 502 }
       );
     }
@@ -124,10 +121,11 @@ Return exactly ${daysPerWeek} items in "sessions", spaced logically across the w
       summary: parsed.summary || `Tailored ${daysPerWeek}-day ${surface} plan for ${distance}.`,
       sessions: parsed.sessions,
     };
-
     return NextResponse.json({ plan });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unexpected server error';
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    return NextResponse.json(
+      { error: 'Could not create a valid plan. Please try again.' },
+      { status: 502 }
+    );
   }
 }
