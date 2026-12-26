@@ -31,6 +31,16 @@ export function createPlanAudioSummary(plan: GeneratedPlanResponse) {
   const sessionSummaries = plan.sessions.map((session) => {
     if (!session) return '';
 
+    if (session.type === 'Rest') {
+      return [
+        `${shorten(session.day, 20)}: Rest and recovery.`,
+        summarizeField('Recovery focus', session.mainSet, 180),
+        summarizeField('Coach note', session.coachNote, 100),
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
+
     const warmupLength = Math.floor(characterBudget * 0.15);
     const mainSetLength = Math.floor(characterBudget * 0.4);
     const cooldownLength = Math.floor(characterBudget * 0.15);

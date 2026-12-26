@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   Download,
   Flame,
+  Heart,
   Loader2,
   LogIn,
   MapPin,
@@ -310,30 +311,48 @@ export function PlanGeneratorSection({
                             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-bold text-white">
                               {session.day}
                             </span>
-                            <span className="text-sm font-bold text-orange-400">
+                            <span
+                              className={`text-sm font-bold ${
+                                session.type === 'Rest' ? 'text-emerald-300' : 'text-orange-400'
+                              }`}
+                            >
                               {session.type}
                             </span>
                           </div>
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
-                            <MapPin className="h-3 w-3 text-emerald-400" />
-                            {session.surface}
-                          </span>
+                          {session.type === 'Rest' ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                              <Heart className="h-3 w-3" />
+                              Recovery day
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-slate-800 bg-slate-900 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                              <MapPin className="h-3 w-3 text-emerald-400" />
+                              {session.surface}
+                            </span>
+                          )}
                         </div>
 
-                        <div className="mt-4 space-y-3 text-sm leading-relaxed lg:text-base">
-                          <div className="rounded-lg bg-slate-900/80 p-3">
-                            <span className="font-semibold text-slate-400">Warm-up: </span>
-                            <span className="text-slate-200">{session.warmup}</span>
+                        {session.type === 'Rest' ? (
+                          <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm leading-relaxed text-slate-200 lg:text-base">
+                            <p className="font-semibold text-emerald-300">Recovery focus</p>
+                            <p className="mt-2">{session.mainSet}</p>
                           </div>
-                          <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-3">
-                            <span className="font-semibold text-orange-300">Main Set: </span>
-                            <span className="font-medium text-white">{session.mainSet}</span>
+                        ) : (
+                          <div className="mt-4 space-y-3 text-sm leading-relaxed lg:text-base">
+                            <div className="rounded-lg bg-slate-900/80 p-3">
+                              <span className="font-semibold text-slate-400">Warm-up: </span>
+                              <span className="text-slate-200">{session.warmup}</span>
+                            </div>
+                            <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-3">
+                              <span className="font-semibold text-orange-300">Main Set: </span>
+                              <span className="font-medium text-white">{session.mainSet}</span>
+                            </div>
+                            <div className="rounded-lg bg-slate-900/80 p-3">
+                              <span className="font-semibold text-slate-400">Cooldown: </span>
+                              <span className="text-slate-200">{session.cooldown}</span>
+                            </div>
                           </div>
-                          <div className="rounded-lg bg-slate-900/80 p-3">
-                            <span className="font-semibold text-slate-400">Cooldown: </span>
-                            <span className="text-slate-200">{session.cooldown}</span>
-                          </div>
-                        </div>
+                        )}
                       </div>
 
                       <div className="mt-4 border-t border-slate-800/80 pt-3 text-sm leading-relaxed text-slate-300 lg:text-base">

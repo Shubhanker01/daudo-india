@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Download, Loader2, Mic, MicOff, Sparkles } from 'lucide-react';
+import { ArrowLeft, Download, Heart, Loader2, Mic, MicOff, Sparkles } from 'lucide-react';
 import type { GeneratedPlanResponse } from '../api/plan/generate/route';
 import { exportPlanPdf } from '../lib/exportPlanPdf';
 import { PlanAudioPlayer } from './PlanAudioPlayer';
@@ -277,23 +277,43 @@ export function TextPlanGenerator() {
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-xs font-bold text-white">
                       {session.day}
                     </span>
-                    <h3 className="text-sm font-bold text-orange-400">{session.type}</h3>
-                    <span className="ml-auto text-xs text-slate-400">{session.surface}</span>
+                    <h3
+                      className={`text-sm font-bold ${
+                        session.type === 'Rest' ? 'text-emerald-300' : 'text-orange-400'
+                      }`}
+                    >
+                      {session.type}
+                    </h3>
+                    {session.type === 'Rest' ? (
+                      <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                        <Heart className="h-3 w-3" />
+                        Recovery day
+                      </span>
+                    ) : (
+                      <span className="ml-auto text-xs text-slate-400">{session.surface}</span>
+                    )}
                   </div>
-                  <dl className="mt-4 space-y-3 text-sm leading-relaxed lg:text-base">
-                    <div className="rounded-lg bg-slate-900/80 p-3">
-                      <dt className="inline font-semibold text-slate-400">Warm-up: </dt>
-                      <dd className="inline text-slate-200">{session.warmup}</dd>
+                  {session.type === 'Rest' ? (
+                    <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-sm leading-relaxed text-slate-200 lg:text-base">
+                      <p className="font-semibold text-emerald-300">Recovery focus</p>
+                      <p className="mt-2">{session.mainSet}</p>
                     </div>
-                    <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-3">
-                      <dt className="inline font-semibold text-orange-300">Main set: </dt>
-                      <dd className="inline font-medium text-white">{session.mainSet}</dd>
-                    </div>
-                    <div className="rounded-lg bg-slate-900/80 p-3">
-                      <dt className="inline font-semibold text-slate-400">Cooldown: </dt>
-                      <dd className="inline text-slate-200">{session.cooldown}</dd>
-                    </div>
-                  </dl>
+                  ) : (
+                    <dl className="mt-4 space-y-3 text-sm leading-relaxed lg:text-base">
+                      <div className="rounded-lg bg-slate-900/80 p-3">
+                        <dt className="inline font-semibold text-slate-400">Warm-up: </dt>
+                        <dd className="inline text-slate-200">{session.warmup}</dd>
+                      </div>
+                      <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-3">
+                        <dt className="inline font-semibold text-orange-300">Main set: </dt>
+                        <dd className="inline font-medium text-white">{session.mainSet}</dd>
+                      </div>
+                      <div className="rounded-lg bg-slate-900/80 p-3">
+                        <dt className="inline font-semibold text-slate-400">Cooldown: </dt>
+                        <dd className="inline text-slate-200">{session.cooldown}</dd>
+                      </div>
+                    </dl>
+                  )}
                   <p className="mt-4 border-t border-slate-800 pt-3 text-sm leading-relaxed text-slate-300 lg:text-base">
                     <span className="font-semibold text-slate-300">Coach note: </span>
                     {session.coachNote}

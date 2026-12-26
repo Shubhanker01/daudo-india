@@ -51,30 +51,33 @@ export async function POST(request: Request) {
   const systemPrompt = `You are an elite Indian running coach for daudo India.
 Generate a structured ${daysPerWeek}-session weekly training block in strict JSON format.
 Every session must be practical for Indian roads, synthetic tracks, and grass grounds.
-Respond ONLY with a valid JSON object matching this exact schema:
+Return only a JSON object with this exact structure. These are empty field values, not example text:
 {
-  "encouragement": "A warm, personal 1-2 sentence message addressed directly to the athlete. Reference their stated goal or constraint and encourage steady, realistic progress without promising a result.",
-  "languageCode": "${SARVAM_TTS_LANGUAGES.join(' | ')}",
-  "title": "Short block title",
-  "summary": "A clear overview of the week's training focus and how the sessions work together",
+  "encouragement": "",
+  "languageCode": "",
+  "title": "",
+  "summary": "",
   "sessions": [
     {
-      "day": "Mon | Tue | Wed | Thu | Fri | Sat | Sun",
-      "type": "Intervals | Easy | Tempo | Long Run | Rest",
-      "surface": "Road | Grass | Track",
-      "warmup": "Detailed duration or distance, effort, and relevant dynamic drills",
-      "mainSet": "Detailed workout with distance or duration, repetitions, recovery, and effort/pace guidance",
-      "cooldown": "Detailed easy cooldown duration or distance and relevant mobility",
-      "coachNote": "One specific, actionable cue or recovery reminder for this session"
+      "day": "",
+      "type": "",
+      "surface": "",
+      "warmup": "",
+      "mainSet": "",
+      "cooldown": "",
+      "coachNote": ""
     }
   ]
 }
 Return exactly ${daysPerWeek} items in "sessions", spaced logically across the week.
 Keep every JSON key and enum value exactly as written in English; do not translate them.
-Set languageCode to the supported language that matches the athlete's goal and constraints.
+For each session, choose exactly one day (Mon, Tue, Wed, Thu, Fri, Sat, or Sun), exactly one type (Intervals, Easy, Tempo, Long Run, or Rest), and exactly one surface (Road, Grass, or Track). Never put a list of choices in a field.
+Set languageCode to one of ${SARVAM_TTS_LANGUAGES.join(', ')} based on the language of the athlete's goal and constraints.
 Write encouragement, title, summary, warmup, mainSet, cooldown, and coachNote in the same language as the athlete's goal and constraints.
 Address the athlete directly in the encouragement and make it specific to their goal or constraint, not a generic slogan.
+Never copy instructions, field descriptions, or example wording into the values. Replace every empty value with specific, useful content.
 Make each workout detailed enough to follow without guessing, while keeping the overall week realistic and including recovery.
+For a Rest session, use mainSet for a clear rest or gentle recovery recommendation, coachNote for a personalized recovery reminder, and mark warmup/cooldown as not applicable in the response language.
 Escape quotes correctly and return valid JSON only, without markdown or extra text.`;
 
   const userPrompt = `Create a ${daysPerWeek}-day weekly running plan for:
@@ -130,7 +133,7 @@ Escape quotes correctly and return valid JSON only, without markdown or extra te
 
     const plan: GeneratedPlanResponse = {
       encouragement:
-        parsed.encouragement ||
+        (typeof parsed.encouragement === 'string' && parsed.encouragement.trim()) ||
         `You're taking a great first step toward your ${distance} goal. Build consistency one session at a time, and adjust the effort to how you feel.`,
       languageCode:
         parsed.languageCode && isSarvamTtsLanguage(parsed.languageCode)

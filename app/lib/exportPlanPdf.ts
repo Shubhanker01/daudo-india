@@ -92,6 +92,13 @@ export function exportPlanPdf(plan: GeneratedPlanResponse) {
     pdf.text(session.surface, pageWidth - margin - 4, cursorY + 2, { align: 'right' });
     cursorY += 11;
 
+    if (session.type === 'Rest') {
+      writeField('Recovery focus', session.mainSet, true);
+      writeField('Coach note', session.coachNote);
+      cursorY += 4;
+      return;
+    }
+
     writeField('Warm-up', session.warmup);
     writeField('Main set', session.mainSet, true);
     writeField('Cooldown', session.cooldown);
