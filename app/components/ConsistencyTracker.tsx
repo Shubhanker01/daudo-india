@@ -8,6 +8,7 @@ import {
   type HeatmapEntry,
   type RunningActivityId,
 } from './RunningHeatmap';
+import { RecentActivityLogs } from './RecentActivityLogs';
 
 interface ActivityLog {
   date: string;
@@ -38,6 +39,7 @@ export function ConsistencyTracker() {
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedActivity, setSelectedActivity] = useState<RunningActivityId>('easy');
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [today, setToday] = useState('');
 
@@ -110,21 +112,60 @@ export function ConsistencyTracker() {
   const selectedEntry = entries.find((entry) => entry.date === selectedDate);
   const trackedDays = entries.filter((entry) => entry.date >= minDate && entry.date <= today).length;
 
-  const saveEntry = (event: FormEvent<HTMLFormElement>) => {
+  const saveEntry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedDate) return;
+    if (!selectedDate || isSaving) return;
 
-    const updatedEntries = [
-      ...entries.filter((entry) => entry.date !== selectedDate),
-      { date: selectedDate, activity: selectedActivity },
-    ].sort((a, b) => a.date.localeCompare(b.date));
+    setIsSaving(true);
+    const requestBody = JSON.stringify({
+      log_date: selectedDate,
+      activity: selectedActivity,
+    });
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedEntries));
+      const requestOptions = {
+        headers: { 'Content-Type': 'application/json' },
+        body: requestBody,
+      };
+      let response = await fetch('/api/consistency', {
+        ...requestOptions,
+        method: 'POST',
+      });
+
+      if (response.status === 409) {
+        response = await fetch('/api/consistency', {
+          ...requestOptions,
+          method: 'PUT',
+        });
+      }
+
+      if (!response.ok) {
+        setMessage(
+          response.status === 401
+            ? 'Please sign in to save your activity.'
+            : `Could not save your activity (request failed with status ${response.status}).`
+        );
+        return;
+      }
+
+      const updatedEntries = [
+        ...entries.filter((entry) => entry.date !== selectedDate),
+        { date: selectedDate, activity: selectedActivity },
+      ].sort((a, b) => a.date.localeCompare(b.date));
+
       setEntries(updatedEntries);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedEntries));
+      } catch {
+        setMessage('Your activity was saved, but could not be cached in this browser.');
+        return;
+      }
+
       setMessage('Your activity was saved.');
     } catch {
-      setMessage('Could not save your activity. Please check your browser storage and try again.');
+      setMessage('Could not save your activity. Please try again.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -187,6 +228,8 @@ export function ConsistencyTracker() {
             ))}
           </div>
 
+          <RecentActivityLogs entries={entries} />
+
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <form
               onSubmit={saveEntry}
@@ -246,11 +289,11 @@ export function ConsistencyTracker() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  disabled={!isLoaded}
+                  disabled={!isLoaded || isSaving}
                   className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Save className="h-4 w-4" />
-                  Save activity
+                  {isSaving ? 'Saving...' : 'Save activity'}
                 </button>
                 {selectedEntry ? (
                   <button

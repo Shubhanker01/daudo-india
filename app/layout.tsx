@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Daudo India",
   description: "A running plan generator app made with Sarvam AI",
+  icons: {
+    icon: "/daudo_india_logo.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

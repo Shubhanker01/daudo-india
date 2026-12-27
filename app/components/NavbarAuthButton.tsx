@@ -47,12 +47,12 @@ export function NavbarAuthButton() {
     return (
       <div className="flex items-center gap-2">
         <Link
-          href="/generate"
+          href="/profile"
           title={email}
-          className="inline-flex items-center gap-2 rounded-xl border border-orange-500/40 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-100 transition hover:border-orange-400 hover:bg-slate-800"
+          aria-label={`Signed in as ${email}`}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-orange-500/40 bg-slate-900 text-sm font-medium text-slate-100 transition hover:border-orange-400 hover:bg-slate-800"
         >
-          <User className="h-4 w-4 shrink-0 text-orange-400" />
-          <span className="max-w-[160px] truncate sm:max-w-[220px]">{email}</span>
+          <User className="h-4 w-4 text-orange-400" />
         </Link>
         <button
           type="button"
@@ -68,12 +68,22 @@ export function NavbarAuthButton() {
   }
 
   return (
-    <Link
-      href="/auth"
-      className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-orange-500/60 hover:bg-slate-800"
-    >
-      <User className="h-4 w-4 text-orange-400" />
-      <span>Sign in with Google</span>
-    </Link>
+    <div className="flex items-center gap-2">
+      <Link
+        href="/profile"
+        title="Profile"
+        aria-label="Profile"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-100 transition hover:border-orange-500/60 hover:bg-slate-800"
+      >
+        <User className="h-4 w-4 text-orange-400" />
+      </Link>
+      <Link
+        href="/auth"
+        title="Sign in with Google"
+        className="hidden items-center rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:border-orange-500/60 hover:bg-slate-800 sm:inline-flex"
+      >
+        Sign in with Google
+      </Link>
+    </div>
   );
 }

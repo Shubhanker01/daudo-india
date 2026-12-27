@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110" width="220" height="67" fill="none">
+  <defs>
+    <linearGradient id="trackGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#F97316" />
+    </linearGradient>
+    <linearGradient id="runnerGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#EA580C" />
+    </linearGradient>
+  </defs>
+
+  
+  <path d="M58 18 C22 24 10 56 34 86 L50 86 C28 60 36 32 62 24 Z" fill="#F59E0B" />
+  <path d="M64 26 C34 32 24 58 46 86 L62 86 C42 62 48 38 68 32 Z" fill="#F97316" />
+  <path d="M70 34 C46 40 38 60 58 86 L74 86 C56 64 60 44 74 40 Z" fill="#F59E0B" />
+  <path d="M76 42 C58 46 52 62 70 86 L92 86 C72 66 72 52 80 48 Z" fill="#EA580C" />
+
+  
+  <path d="M24 36 C34 22 50 15 66 14" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M30 28 C40 16 54 11 68 10" stroke="#F97316" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+
+  
+  <circle cx="84" cy="20" r="6.5" fill="url(#runnerGrad)" />
+  <path d="M76 28 L64 26 L56 33" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M81 28 L89 35 L97 29" stroke="#F97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M79 27 L71 45 L56 64 L47 76" stroke="url(#runnerGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 45 L87 51 L78 65" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <text x="112" y="66" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="38" font-weight="800" letter-spacing="-1">
+    <tspan fill="#F97316">daudo</tspan>
+    <tspan fill="#F8FAFC" dx="6">India</tspan>
+  </text>
+  
+  <circle cx="305" cy="39" r="3.2" fill="#FBBF24" />
+</svg>
