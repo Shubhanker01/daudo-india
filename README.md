@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# daudo India 🏃‍♂️
 
-## Getting Started
+**daudo India** is an AI-powered running coach and training companion built with Next.js, Supabase (Auth + Postgres), and Sarvam AI. It helps runners across India generate structured training plans from 1600m to the full marathon (42.2K), track daily consistency, and turn post-run screenshots or race timing PDFs into actionable coaching feedback.
 
-First, run the development server:
+---
 
+## Core Features
+
+### 1. Plan Generator (`/generate`)
+- Generates structured weekly race training blocks for distances ranging from **1600m to 42.2K**.
+- Supports voice-first goal intake via **Sarvam Speech-to-Text (`saaras` / Dictate)** alongside standard form controls.
+- Synthesizes personalized, structured JSON plans using **Sarvam 105B (`sarvam-105b`)** and reads out spoken coaching summaries via **Sarvam Text-to-Speech (`bulbul:v4-flash`)**.
+- Supports saving plans for signed-in athletes and exporting clean training sheets to PDF.
+
+### 2. Consistency Tracker (`/tracker`)
+- Interactive **365-day activity heatmap** (`react-activity-calendar`) mapping rest days, recovery jogs, easy runs, tempo sessions, and long runs across intensity levels `0–4`.
+- Progressive persistence: guests can log immediately via `localStorage`, while signed-in athletes sync entries automatically to Supabase Postgres (`public.consistency_logs`) with one-entry-per-date upsert logic.
+
+### 3. Post-Run Analysis (`/run-analysis`)
+- Upload Strava/watch workout screenshots or race timing certificates (PNG, JPEG, WebP, or PDF).
+- **Multi-stage AI validation & coaching pipeline:**
+  1. **Document Classification (`POST /api/run-analysis/classify`):** Verifies the upload is a running screenshot or race timing document and rejects unrelated images or non-running activities early.
+  2. **Metric Extraction (`POST /api/run-analysis/extract`):** Extracts distance, duration, average pace, elevation, heart rate, and per-kilometer splits with confidence flags.
+  3. **Coaching Synthesis (`sarvam-105b`):** Evaluates pacing consistency, handles partial split tables without inventing data, and generates next-session adjustments plus a spoken summary.
+
+---
+
+## Sarvam AI Stack Used
+
+| Sarvam Product / Model | Role in daudo India |
+| :--- | :--- |
+| **Sarvam 105B (`sarvam-105b`)** | Generates structured weekly race plans and post-run coaching verdicts |
+| **Document AI — Classify** | Gates uploads on `/run-analysis` to separate running documents from unrelated photos |
+| **Document AI — Extract (`sarvam-vision-v1`)** | Extracts distance, moving time, pace, and lap splits from screenshots and PDFs |
+| **Speech-to-Text (`saaras` / Dictate)** | Voice intake for runner goals, target distances, and weekly availability |
+| **Text-to-Speech (`bulbul:v4-flash`)** | Hands-free audio playback for plan overviews and post-run recaps |
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router), React, TypeScript, Tailwind CSS
+- **3D & UI:** Three.js (elevation contour mesh landing background), Lucide Icons, `react-activity-calendar`, `jsPDF`
+- **Authentication & Database:** Supabase Auth (Google One Tap / PKCE flow) + Supabase Postgres with Row Level Security (RLS)
+- **Deployment:** Vercel
+
+---
+
+## Architecture Highlights
+
+- **Non-Blocking Session Refresh (`middleware.ts`):** Refreshes Supabase SSR auth cookies at the top level without locking public routes behind forced redirects, allowing immediate guest access and seamless Postgres sync once signed in.
+- **Row Level Security (RLS):** Both `running_plans` and `consistency_logs` enforce per-user access via `(select auth.uid()) = user_id`, with composite primary keys `(user_id, log_date)` on consistency logs for conflict-free daily updates.
+- **Server-Side API Proxying:** All Sarvam AI and Document AI calls run inside Next.js Route Handlers so API keys remain strictly server-side.
+
+---
+
+## Local Setup
+
+### 1. Clone & Install
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+git clone [https://github.com/Shubhanker01/daudo-india.git](https://github.com/Shubhanker01/daudo-india.git)
+cd daudo-india
+npm install
