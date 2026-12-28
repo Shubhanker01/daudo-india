@@ -57,6 +57,9 @@ export function Navbar() {
             <Link href="/consistency" className="transition hover:text-orange-400">
               Consistency Tracker
             </Link>
+            <Link href="/run-analysis" className="transition hover:text-orange-400">
+              Run analysis
+            </Link>
             <Link href="/#sarvam-stack" className="transition hover:text-orange-400">
               Voice Coach
             </Link>
@@ -121,6 +124,13 @@ export function Navbar() {
                 className="rounded-lg px-3 py-3 transition hover:bg-slate-800 hover:text-orange-400"
               >
                 Consistency Tracker
+              </Link>
+              <Link
+                href="/run-analysis"
+                onClick={() => setIsMenuOpen(false)}
+                className="rounded-lg px-3 py-3 transition hover:bg-slate-800 hover:text-orange-400"
+              >
+                Run analysis
               </Link>
               <Link
                 href="/#sarvam-stack"
