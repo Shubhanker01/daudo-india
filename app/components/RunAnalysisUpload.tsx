@@ -2,6 +2,7 @@
 
 import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { Activity, ArrowRight, FileImage, FileText, Sparkles, Upload, X } from 'lucide-react';
+import { SIGN_IN_REQUIRED_MESSAGE } from '../lib/supabase/auth-message';
 
 const ALLOWED_FILE_TYPES = new Set([
   'image/jpeg',
@@ -54,7 +55,11 @@ async function requestPostRunAnalysis(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ metrics }),
   });
-  if (!response.ok) throw new Error('Post-run analysis failed.');
+  if (!response.ok) {
+    throw new Error(
+      response.status === 401 ? SIGN_IN_REQUIRED_MESSAGE : 'Post-run analysis failed.'
+    );
+  }
   if (!response.headers.get('content-type')?.includes('text/event-stream') || !response.body) {
     throw new Error('Post-run analysis stream was unavailable.');
   }
@@ -209,7 +214,13 @@ export function RunAnalysisUpload() {
             body: formData,
           });
 
-          if (!classifyResponse.ok) throw new Error('Classification request failed.');
+          if (!classifyResponse.ok) {
+            throw new Error(
+              classifyResponse.status === 401
+                ? SIGN_IN_REQUIRED_MESSAGE
+                : 'Classification request failed.'
+            );
+          }
           const submission: unknown = await classifyResponse.json();
           if (
             !isRecord(submission) ||
@@ -232,7 +243,13 @@ export function RunAnalysisUpload() {
             { cache: 'no-store' }
           );
 
-          if (!resultResponse.ok) throw new Error('Run classification failed.');
+          if (!resultResponse.ok) {
+            throw new Error(
+              resultResponse.status === 401
+                ? SIGN_IN_REQUIRED_MESSAGE
+                : 'Run classification failed.'
+            );
+          }
           const result: unknown = await resultResponse.json();
           if (!isClassificationPollResponse(result)) {
             throw new Error('Run classification response was invalid.');
@@ -270,7 +287,13 @@ export function RunAnalysisUpload() {
           body: extractionForm,
         });
 
-        if (!extractionResponse.ok) throw new Error('Metric extraction could not be started.');
+        if (!extractionResponse.ok) {
+          throw new Error(
+            extractionResponse.status === 401
+              ? SIGN_IN_REQUIRED_MESSAGE
+              : 'Metric extraction could not be started.'
+          );
+        }
         const extraction: unknown = await extractionResponse.json();
         if (
           !isRecord(extraction) ||
@@ -293,7 +316,13 @@ export function RunAnalysisUpload() {
           { cache: 'no-store' }
         );
 
-        if (!extractionResponse.ok) throw new Error('Metric extraction failed.');
+        if (!extractionResponse.ok) {
+          throw new Error(
+            extractionResponse.status === 401
+              ? SIGN_IN_REQUIRED_MESSAGE
+              : 'Metric extraction failed.'
+          );
+        }
         const extraction: unknown = await extractionResponse.json();
         if (!isExtractionPollResponse(extraction)) {
           throw new Error('Metric extraction response was invalid.');
@@ -317,10 +346,14 @@ export function RunAnalysisUpload() {
       }
 
       setNotice('Metric extraction is taking longer than expected. Select Check metrics to try again.');
-    } catch {
+    } catch (error) {
       setNotice(null);
       setPostRunAnalysis(null);
-      setError('We could not analyze your file. Please try again.');
+      setError(
+        error instanceof Error && error.message === SIGN_IN_REQUIRED_MESSAGE
+          ? error.message
+          : 'We could not analyze your file. Please try again.'
+      );
     } finally {
       setIsStreamingAnalysis(false);
       setIsSubmitting(false);

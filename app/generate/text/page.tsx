@@ -1,7 +1,5 @@
 import dynamic from 'next/dynamic';
-import { Suspense } from 'react';
 import { Navbar } from '../../components/Navbar';
-import { FeatureAuthFallback, FeatureAuthGuard } from '../../components/FeatureAuthGuard';
 
 const TextPlanGenerator = dynamic(
   () => import('../../components/TextPlanGenerator').then((mod) => mod.TextPlanGenerator),
@@ -27,13 +25,9 @@ export default function TextGeneratePage() {
   return (
     <div className="min-h-screen bg-transparent text-slate-100 selection:bg-orange-500 selection:text-white">
       <Navbar />
-      <Suspense fallback={<FeatureAuthFallback />}>
-        <FeatureAuthGuard>
-          <main>
-            <TextPlanGenerator />
-          </main>
-        </FeatureAuthGuard>
-      </Suspense>
+      <main>
+        <TextPlanGenerator />
+      </main>
       <Footer />
     </div>
   );

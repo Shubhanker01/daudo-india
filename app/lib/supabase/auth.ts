@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from './server';
+import { SIGN_IN_REQUIRED_MESSAGE } from './auth-message';
 
-export const SIGN_IN_REQUIRED_MESSAGE = 'You must first sign in to access this feature.';
+export { SIGN_IN_REQUIRED_MESSAGE } from './auth-message';
 
 export async function getAuthenticatedContext() {
   const supabase = await createClient();

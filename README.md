@@ -50,7 +50,7 @@
 
 ## Architecture Highlights
 
-- **Non-Blocking Session Refresh (`middleware.ts`):** Refreshes Supabase SSR auth cookies at the top level without locking public routes behind forced redirects, allowing immediate guest access and seamless Postgres sync once signed in.
+- **API Authentication (`proxy.ts`):** Rejects API requests without a Supabase session cookie before reaching the route handler. API handlers verify supplied sessions server-side, while feature pages render without a separate sign-in lookup.
 - **Row Level Security (RLS):** Both `running_plans` and `consistency_logs` enforce per-user access via `(select auth.uid()) = user_id`, with composite primary keys `(user_id, log_date)` on consistency logs for conflict-free daily updates.
 - **Server-Side API Proxying:** All Sarvam AI and Document AI calls run inside Next.js Route Handlers so API keys remain strictly server-side.
 

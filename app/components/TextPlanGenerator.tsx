@@ -6,6 +6,7 @@ import { ArrowLeft, Download, Heart, Loader2, Mic, MicOff, Sparkles } from 'luci
 import type { GeneratedPlanResponse } from '../api/plan/generate/route';
 import { exportPlanPdf } from '../lib/exportPlanPdf';
 import { PlanAudioPlayer } from './PlanAudioPlayer';
+import { SIGN_IN_REQUIRED_MESSAGE } from '../lib/supabase/auth-message';
 
 export function TextPlanGenerator() {
   const [prompt, setPrompt] = useState('');
@@ -43,6 +44,11 @@ export function TextPlanGenerator() {
         body: formData,
       });
       const data = (await response.json()) as { transcript?: string; error?: string };
+
+      if (response.status === 401) {
+        setErrorMessage(SIGN_IN_REQUIRED_MESSAGE);
+        return;
+      }
 
       if (!response.ok || !data.transcript) {
         throw new Error(data.error || 'Could not transcribe the recording.');

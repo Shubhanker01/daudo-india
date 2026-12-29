@@ -1,34 +1,21 @@
-import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { SIGN_IN_REQUIRED_MESSAGE } from './app/lib/supabase/auth-message';
 
-export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          );
-        },
-      },
-    }
-  );
+export function proxy(request: NextRequest) {
+  const hasSupabaseAuthCookie = request.cookies
+    .getAll()
+    .some(({ name }) => /^sb-[^-]+-auth-token(?:\.\d+)?$/.test(name));
 
-  await supabase.auth.getUser();
+  if (!hasSupabaseAuthCookie) {
+    return NextResponse.json(
+      { error: SIGN_IN_REQUIRED_MESSAGE },
+      { status: 401 }
+    );
+  }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|auth/callback).*)'],
+  matcher: ['/api/:path*'],
 };

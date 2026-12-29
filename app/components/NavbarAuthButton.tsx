@@ -13,17 +13,6 @@ export function NavbarAuthButton() {
 
   useEffect(() => {
     const supabase = createClient();
-
-    const loadUser = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      setEmail(user?.email ?? null);
-      setIsLoaded(true);
-    };
-
-    void loadUser();
-
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {

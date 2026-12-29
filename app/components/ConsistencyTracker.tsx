@@ -10,6 +10,7 @@ import {
 } from './RunningHeatmap';
 import { RecentActivityLogs } from './RecentActivityLogs';
 import { ActivityBasedPlanGenerator } from './ActivityBasedPlanGenerator';
+import { SIGN_IN_REQUIRED_MESSAGE } from '../lib/supabase/auth-message';
 
 interface ActivityLog {
   date: string;
@@ -143,7 +144,7 @@ export function ConsistencyTracker() {
       if (!response.ok) {
         setMessage(
           response.status === 401
-            ? 'Please sign in to save your activity.'
+            ? SIGN_IN_REQUIRED_MESSAGE
             : `Could not save your activity (request failed with status ${response.status}).`
         );
         return;
