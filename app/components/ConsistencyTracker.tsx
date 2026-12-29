@@ -9,6 +9,7 @@ import {
   type RunningActivityId,
 } from './RunningHeatmap';
 import { RecentActivityLogs } from './RecentActivityLogs';
+import { ActivityBasedPlanGenerator } from './ActivityBasedPlanGenerator';
 
 interface ActivityLog {
   date: string;
@@ -317,6 +318,8 @@ export function ConsistencyTracker() {
               <p className="mt-1 text-sm text-slate-500">including planned rest days</p>
             </div>
           </div>
+
+          <ActivityBasedPlanGenerator />
         </div>
       </div>
     </section>

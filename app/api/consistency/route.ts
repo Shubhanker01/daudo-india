@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '../../lib/supabase/server';
+import {
+  getAuthenticatedContext,
+  signInRequiredResponse,
+} from '../../lib/supabase/auth';
 
 const TABLE_NAME = 'consistency_logs';
 
@@ -32,28 +35,13 @@ async function readEntry(request: Request) {
   }
 }
 
-async function getAuthenticatedClient() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return {
-      error: NextResponse.json({ error: 'Authentication required.' }, { status: 401 }),
-    };
-  }
-
-  return { supabase, user };
-}
-
 function updatedAtDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
 export async function GET(request: Request) {
-  const auth = await getAuthenticatedClient();
-  if ('error' in auth) return auth.error;
+  const auth = await getAuthenticatedContext();
+  if (!auth) return signInRequiredResponse();
 
   const logDate = new URL(request.url).searchParams.get('log_date');
   if (logDate !== null && !isValidLogDate(logDate)) {
@@ -80,8 +68,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await getAuthenticatedClient();
-  if ('error' in auth) return auth.error;
+  const auth = await getAuthenticatedContext();
+  if (!auth) return signInRequiredResponse();
 
   const parsed = await readEntry(request);
   if ('error' in parsed) {
@@ -115,8 +103,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const auth = await getAuthenticatedClient();
-  if ('error' in auth) return auth.error;
+  const auth = await getAuthenticatedContext();
+  if (!auth) return signInRequiredResponse();
 
   const parsed = await readEntry(request);
   if ('error' in parsed) {
@@ -143,8 +131,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await getAuthenticatedClient();
-  if ('error' in auth) return auth.error;
+  const auth = await getAuthenticatedContext();
+  if (!auth) return signInRequiredResponse();
 
   const logDate = new URL(request.url).searchParams.get('log_date');
   if (!isValidLogDate(logDate)) {

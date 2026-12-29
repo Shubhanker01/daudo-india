@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getAuthenticatedContext, signInRequiredResponse } from '../../../lib/supabase/auth';
 
 const MAX_AUDIO_SIZE = 15 * 1024 * 1024;
 const SUPPORTED_AUDIO_TYPES = new Set([
@@ -10,6 +11,8 @@ const SUPPORTED_AUDIO_TYPES = new Set([
 const GENERIC_ERROR = 'Something went wrong. Please try again.';
 
 export async function POST(request: Request) {
+  if (!(await getAuthenticatedContext())) return signInRequiredResponse();
+
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });

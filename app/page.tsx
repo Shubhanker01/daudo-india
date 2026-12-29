@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic';
 import { Hero } from './components/Hero';
+import { GoogleOneTap } from './components/GoogleOneTap';
 import { Navbar } from './components/Navbar';
 
 const PlanBuilder = dynamic(
@@ -36,6 +37,7 @@ const Footer = dynamic(
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-transparent text-slate-100 selection:bg-orange-500 selection:text-white">
+      <GoogleOneTap />
       <Navbar />
       <Hero />
       <PlanBuilder />

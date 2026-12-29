@@ -2,23 +2,17 @@
 
 import { cloneElement } from 'react';
 import { ActivityCalendar, type Activity } from 'react-activity-calendar';
+import {
+  RUNNING_ACTIVITY_LEVELS,
+  type RunningActivityLevel,
+} from '../data/runningActivities';
 
-export type RunningActivityLevel = 0 | 1 | 2 | 3 | 4 | 5;
+export { RUNNING_ACTIVITY_LEVELS } from '../data/runningActivities';
+export type { RunningActivityId, RunningActivityLevel } from '../data/runningActivities';
 
 export interface HeatmapEntry extends Activity {
   level: RunningActivityLevel;
 }
-
-export const RUNNING_ACTIVITY_LEVELS = [
-  { id: 'rest', level: 0, label: 'Rest Day', color: '#0f172a' },
-  { id: 'recovery', level: 1, label: 'Recovery Day', color: '#14532d' },
-  { id: 'easy', level: 2, label: 'Slow easy run', color: '#65a30d' },
-  { id: 'tempo-long', level: 3, label: 'Tempo / Long Run', color: '#c2410c' },
-  { id: 'threshold', level: 4, label: 'Threshold Run', color: '#ea580c' },
-  { id: 'intervals', level: 5, label: 'Interval Run', color: '#f97316' },
-] as const;
-
-export type RunningActivityId = (typeof RUNNING_ACTIVITY_LEVELS)[number]['id'];
 
 interface RunningHeatmapProps {
   data: HeatmapEntry[];

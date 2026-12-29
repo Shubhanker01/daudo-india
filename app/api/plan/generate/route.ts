@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getAuthenticatedContext, signInRequiredResponse } from '../../../lib/supabase/auth';
 import type { DistanceId, SurfaceType, WorkoutSession } from '../../../data/programs';
 import { parseGeneratedPlan } from '../../../lib/parseGeneratedPlan';
 import {
@@ -26,6 +27,8 @@ const VALID_DISTANCES = new Set<DistanceId>(['1600m', '3km', '5K', '10K', '21.1K
 const VALID_SURFACES = new Set<SurfaceType>(['Road', 'Grass', 'Track']);
 
 export async function POST(request: Request) {
+  if (!(await getAuthenticatedContext())) return signInRequiredResponse();
+
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     return NextResponse.json(

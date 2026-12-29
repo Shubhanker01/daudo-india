@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { getAuthenticatedContext, signInRequiredResponse } from '../../../lib/supabase/auth';
 
 const RUNNING_RELATED_TYPES = new Set([
   'running_activity_screenshot',
@@ -17,6 +18,8 @@ function errorResponse(message: string, status: number) {
 }
 
 export async function GET(request: NextRequest) {
+  if (!(await getAuthenticatedContext())) return signInRequiredResponse();
+
   const jobId = request.nextUrl.searchParams.get('job_id')?.trim();
   if (!jobId) {
     return errorResponse('A job ID is required.', 400);

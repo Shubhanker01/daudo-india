@@ -1,5 +1,7 @@
 import dynamic from 'next/dynamic';
+import { Suspense } from 'react';
 import { Navbar } from '../components/Navbar';
+import { FeatureAuthFallback, FeatureAuthGuard } from '../components/FeatureAuthGuard';
 
 const ConsistencyTracker = dynamic(
   () => import('../components/ConsistencyTracker').then((mod) => mod.ConsistencyTracker),
@@ -25,9 +27,13 @@ export default function ConsistencyPage() {
   return (
     <div className="min-h-screen bg-transparent text-slate-100 selection:bg-orange-500 selection:text-white">
       <Navbar />
-      <main>
-        <ConsistencyTracker />
-      </main>
+      <Suspense fallback={<FeatureAuthFallback />}>
+        <FeatureAuthGuard>
+          <main>
+            <ConsistencyTracker />
+          </main>
+        </FeatureAuthGuard>
+      </Suspense>
       <Footer />
     </div>
   );

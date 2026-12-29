@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getAuthenticatedContext, signInRequiredResponse } from '../../../lib/supabase/auth';
 import {
   isSarvamTtsLanguage,
   type SarvamTtsLanguage,
@@ -13,6 +14,8 @@ interface SpeechRequest {
 }
 
 export async function POST(request: Request) {
+  if (!(await getAuthenticatedContext())) return signInRequiredResponse();
+
   const apiKey = process.env.SARVAM_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 500 });

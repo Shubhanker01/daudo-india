@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { getAuthenticatedContext, signInRequiredResponse } from '../../../lib/supabase/auth';
 
 const METRIC_FIELDS = [
   'activity_date',
@@ -61,6 +62,8 @@ function errorResponse(message: string, status: number) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await getAuthenticatedContext())) return signInRequiredResponse();
+
   let body: unknown;
   try {
     body = await request.json();

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { getAuthenticatedContext, signInRequiredResponse } from '../../../lib/supabase/auth';
 
 const ALLOWED_TYPES = new Set([
     'image/jpeg',
@@ -36,6 +37,8 @@ const CLASSIFY_REQUEST = {
 };
 
 export async function POST(request: NextRequest) {
+    if (!(await getAuthenticatedContext())) return signInRequiredResponse();
+
     const formData = await request.formData();
     const file = formData.get('file');
 

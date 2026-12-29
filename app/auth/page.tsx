@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ArrowLeft, Sparkles } from 'lucide-react';
-import { GoogleOneTap } from '../components/GoogleOneTap';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { Navbar } from '../components/Navbar';
 
@@ -31,7 +30,6 @@ export default function AuthPage() {
             </p>
 
             <GoogleSignInButton />
-            <GoogleOneTap />
 
             <p className="mt-4 text-center text-xs text-slate-400">
               By continuing, you agree to start building your custom training block on daudo India.
