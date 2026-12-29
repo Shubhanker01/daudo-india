@@ -18,6 +18,33 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.cursor-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  width: min(42vw, 250px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(249 115 22 / 11%) 0%,
+    rgb(251 146 60 / 4%) 36%,
+    rgb(251 146 60 / 0%) 58%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-100vw, -100vh, 0);
+  transition: opacity 180ms ease;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-spotlight {
+    transition: none;
+  }
+}
+
 @keyframes distance-enter {
   0% {
     opacity: 0;

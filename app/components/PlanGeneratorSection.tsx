@@ -15,6 +15,7 @@ import {
 import type { GeneratedPlanResponse } from '../api/plan/generate/route';
 import { exportPlanPdf } from '../lib/exportPlanPdf';
 import { PlanAudioPlayer } from './PlanAudioPlayer';
+import { ScrollReveal } from './ScrollReveal';
 import {
   DISTANCE_PROGRAMS,
   type DistanceId,
@@ -96,7 +97,7 @@ export function PlanGeneratorSection({
       className="border-y border-slate-800/80 bg-slate-900/40 py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-10">
+        <ScrollReveal className="mb-10">
           <span className="text-xs font-semibold tracking-wider text-orange-400 uppercase">
             Interactive Generator Format
           </span>
@@ -110,9 +111,9 @@ export function PlanGeneratorSection({
               ? 'Set your race distance, training surface, weekly schedule, and goal to generate your personalized plan.'
               : 'Every generated plan outputs strict, actionable blocks—Warm-up, Main Set, Cooldown, Surface tag, and Coach Note—ready for spoken pre-run briefings.'}
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="grid gap-8 lg:grid-cols-12">
+        <ScrollReveal delayMs={70} className="grid items-start gap-8 lg:grid-cols-12">
           {/* Left: Generator Controls */}
           <form
             onSubmit={handleGeneratePlan}
@@ -238,7 +239,10 @@ export function PlanGeneratorSection({
 
           {/* Right: Structured Plan Format Output */}
           {(mode === 'preview' || isGenerating || generatedPlan) && (
-            <div className={`space-y-4 ${mode === 'full' ? 'lg:col-span-12' : 'lg:col-span-7'}`}>
+            <ScrollReveal
+              delayMs={140}
+              className={`space-y-4 ${mode === 'full' ? 'lg:col-span-12' : 'lg:col-span-7'}`}
+            >
               {(mode === 'preview' || generatedPlan) && (
                 <>
                   {generatedPlan ? (
@@ -284,27 +288,24 @@ export function PlanGeneratorSection({
                   </div>
                   <div className="grid gap-3.5 sm:grid-cols-2">
                     {Array.from({ length: daysPerWeek }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        className="h-56 animate-pulse rounded-2xl border border-slate-800 bg-slate-950/70 p-4"
-                      >
-                        <div className="h-5 w-28 rounded bg-slate-800" />
-                        <div className="mt-4 space-y-2.5">
-                          <div className="h-9 rounded-lg bg-slate-900" />
-                          <div className="h-12 rounded-lg bg-slate-900" />
-                          <div className="h-9 rounded-lg bg-slate-900" />
+                      <ScrollReveal key={idx} delayMs={idx * 90}>
+                        <div className="h-56 animate-pulse rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+                          <div className="h-5 w-28 rounded bg-slate-800" />
+                          <div className="mt-4 space-y-2.5">
+                            <div className="h-9 rounded-lg bg-slate-900" />
+                            <div className="h-12 rounded-lg bg-slate-900" />
+                            <div className="h-9 rounded-lg bg-slate-900" />
+                          </div>
                         </div>
-                      </div>
+                      </ScrollReveal>
                     ))}
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4">
                   {displayedSessions.map((session, idx) => (
-                    <div
-                      key={`${session.day}-${idx}`}
-                      className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950 p-5 lg:p-6"
-                    >
+                    <ScrollReveal key={`${session.day}-${idx}`} delayMs={idx * 90}>
+                      <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950 p-5 lg:p-6">
                       <div>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -359,7 +360,8 @@ export function PlanGeneratorSection({
                         <span className="font-semibold text-slate-300">Coach Note: </span>
                         {session.coachNote}
                       </div>
-                    </div>
+                      </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               )}
@@ -374,9 +376,9 @@ export function PlanGeneratorSection({
                   Download plan as PDF
                 </button>
               ) : null}
-            </div>
+            </ScrollReveal>
           )}
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );
